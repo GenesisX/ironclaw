@@ -128,11 +128,10 @@ pub(crate) fn build_runtime_config_updates(
     }
 
     if let Some(owner_actor_id) = owner_actor_id {
-        let owner_id_value = owner_actor_id
-            .parse::<i64>()
-            .map(serde_json::Value::from)
-            .unwrap_or_else(|_| serde_json::Value::String(owner_actor_id.to_string()));
-        config_updates.insert(RUNTIME_CONFIG_KEY_OWNER_ID.to_string(), owner_id_value);
+        config_updates.insert(
+            RUNTIME_CONFIG_KEY_OWNER_ID.to_string(),
+            serde_json::Value::String(owner_actor_id.to_string()),
+        );
     }
 
     config_updates
@@ -160,7 +159,9 @@ async fn persist_numeric_owner_id(
 
 #[cfg(test)]
 mod tests {
-    use super::{ApprovalDeps, build_runtime_config_updates, propagate_approval};
+    use super::{
+        ApprovalDeps, RUNTIME_CONFIG_KEY_OWNER_ID, build_runtime_config_updates, propagate_approval,
+    };
     use crate::channels::wasm::{
         ChannelCapabilitiesFile, WasmChannel, WasmChannelRuntime, WasmChannelRuntimeConfig,
         is_reserved_runtime_config_key,
@@ -196,6 +197,10 @@ mod tests {
         );
 
         assert_eq!(updates.len(), 3);
+        assert_eq!(
+            updates.get(RUNTIME_CONFIG_KEY_OWNER_ID),
+            Some(&serde_json::Value::String("12345".to_string()))
+        );
         for key in updates.keys() {
             assert!(
                 is_reserved_runtime_config_key(key),
